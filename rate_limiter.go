@@ -15,7 +15,6 @@ type rateLimiterTransport struct {
 func (tr *rateLimiterTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	err := tr.rateLimiter.Wait(req.Context())
 	if err != nil {
-		// RoundTrip must close the request body, including on errors.
 		if req.Body != nil {
 			_ = req.Body.Close()
 		}
