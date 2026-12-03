@@ -7,6 +7,8 @@ import (
 	"runtime/debug"
 	"strings"
 	"time"
+
+	"golang.org/x/time/rate"
 )
 
 const (
@@ -23,6 +25,7 @@ type Client struct {
 	timeout     time.Duration
 	retryCount  int
 	retrySleep  func(ctx context.Context, d time.Duration) bool
+	rateLimiter *rate.Limiter
 }
 
 // Option configures a [Client].
@@ -47,10 +50,20 @@ func WithHTTPClient(hc *http.Client) Option {
 
 // WithTransport sets the base [http.RoundTripper], replacing [http.DefaultTransport].
 // Use this to inject observability (metrics, tracing) without adding any
-// vendor-specific code to this SDK. The SDK layers auth (token injection) and
-// retry on top of the provided transport so every outbound API call passes through it.
+// vendor-specific code to this SDK. The SDK layers rate limiting, auth (token injection)
+// and retry on top of the provided transport so every outbound API call passes through it.
 func WithTransport(rt http.RoundTripper) Option {
 	return func(c *Client) { c.transport = rt }
+}
+
+// WithRateLimiter sets the number of possible requests in a given time frame:
+// r requests per second (see [rate.Every]) with bursts of up to b requests.
+// Retries do NOT count into the rate limit!
+// Time spent waiting counts toward [WithTimeout]; a request that would wait
+// past its deadline fails immediately.
+// Use this to keep your usage limits in check.
+func WithRateLimiter(r rate.Limit, b int) Option {
+	return func(c *Client) { c.rateLimiter = rate.NewLimiter(r, b) }
 }
 
 // WithTimeout sets the per-request HTTP timeout. Default is 30s.
@@ -85,9 +98,10 @@ func NewClient(opts ...Option) *Client {
 // buildHTTPClient constructs the layered http.Client for a request.
 // Transport stack (outermost to innermost):
 //
-//	tokenTransport (access_token query param injection)
-//	  -> retryTransport (if retryCount > 0)
-//	     -> caller-supplied transport or http.DefaultTransport
+//	rateLimiterTransport (if rate limiter != nil)
+//		-> tokenTransport (access_token query param injection)
+//			-> retryTransport (if retryCount > 0)
+//				-> caller-supplied transport or http.DefaultTransport
 func (c *Client) buildHTTPClient() *http.Client {
 	var base = http.DefaultTransport
 	if c.transport != nil {
@@ -97,10 +111,16 @@ func (c *Client) buildHTTPClient() *http.Client {
 	}
 
 	var transport = base
+
 	if c.retryCount > 0 {
 		transport = &retryTransport{next: transport, maxRetries: c.retryCount, sleep: c.retrySleep}
 	}
+
 	transport = &tokenTransport{accessToken: c.accessToken, next: transport}
+
+	if c.rateLimiter != nil {
+		transport = &rateLimiterTransport{next: transport, rateLimiter: c.rateLimiter}
+	}
 
 	return &http.Client{
 		Timeout:   c.timeout,

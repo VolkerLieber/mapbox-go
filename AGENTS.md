@@ -1,12 +1,12 @@
 # Agent Instructions
 
-Go SDK for the Mapbox APIs: Map Matching v5, Geocoding v6 Reverse, and
-Geocoding v6 Batch.
+Go SDK for the Mapbox APIs: Map Matching v5, Geocoding v6 Forward, Reverse and
+Batch, and Search Box Suggest and Retrieve.
 
 ## Build
 
 ```bash
-mise install          # install tools (go 1.24, golangci-lint 2.10)
+mise install          # install tools (go 1.26, golangci-lint 2.10)
 mise run build        # full CI: lint → test → tidy → cli → diff
 mise run lint         # golangci-lint --fix
 mise run test         # go test -count=1 -cover ./...
@@ -22,9 +22,10 @@ into every request URL automatically — never set it in headers.
 ## Client Architecture
 
 ```
-tokenTransport       ← injects ?access_token= on every request
-  └── retryTransport ← optional; enabled via WithRetryCount(n)
-        └── caller transport / http.DefaultTransport
+rateLimiterTransport       ← optional; enabled via WithRateLimiter(r, b)
+  └── tokenTransport       ← injects ?access_token= on every request
+        └── retryTransport ← optional; enabled via WithRetryCount(n)
+              └── caller transport / http.DefaultTransport
 ```
 
 `WithTransport(rt)` replaces `http.DefaultTransport` as the base, allowing
@@ -65,6 +66,7 @@ is only valid for the duration of that session (180s); do not store it.
 
 ## Geocoding v6
 
+- Forward: `GET /search/geocode/v6/forward?q=X`
 - Reverse: `GET /search/geocode/v6/reverse?longitude=X&latitude=Y`
 - Batch: `POST /search/geocode/v6/batch` with a JSON array of query objects;
   always include `"types": "address"`; max 1000 per request.
@@ -102,3 +104,15 @@ cmd/mapbox/
 jitter (base 500ms, cap 10s) and respects `Retry-After`. Default retry count
 is 0 (opt-in via `WithRetryCount`). Use `WithRetrySleepForTest` (exported via
 `export_test.go`) to inject a no-op sleep in tests.
+
+## Rate Limiting
+
+`rateLimiterTransport` waits on a `golang.org/x/time/rate` limiter before each
+request. Opt-in via `WithRateLimiter(r, b)`: `r` requests per second, bursts of
+up to `b`. The limiter is per `Client`, shared by all its requests. As the
+outermost transport it takes one token per call; retries from `retryTransport`
+take none. Waiting counts toward `WithTimeout` and the request context's
+deadline: if the wait would exceed it, the request fails immediately with an
+error wrapping `rate: Wait(n=1) would exceed context deadline`. It matches
+neither `errors.Is(err, context.DeadlineExceeded)` nor `IsRateLimited`, and
+`(*url.Error).Timeout()` is false.

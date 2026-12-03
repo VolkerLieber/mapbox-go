@@ -7,6 +7,7 @@ Go client for the Mapbox APIs.
 | API | Endpoint |
 |-----|---------|
 | Map Matching v5 | `POST /matching/v5/{profile}` |
+| Geocoding v6 Forward | `GET /search/geocode/v6/forward` |
 | Geocoding v6 Reverse | `GET /search/geocode/v6/reverse` |
 | Geocoding v6 Batch | `POST /search/geocode/v6/batch` |
 | Search Box Suggest | `GET /search/searchbox/v1/suggest` |
@@ -81,6 +82,22 @@ client := mapbox.NewClient(
     mapbox.WithRetryCount(3), // retries on 429 and 5xx
 )
 ```
+
+## Rate limiting
+
+Rate limiting is disabled by default. Enable with `WithRateLimiter` to keep a
+client within your Mapbox usage limits (`rate` is `golang.org/x/time/rate`):
+
+```go
+client := mapbox.NewClient(
+    mapbox.WithAccessToken(token),
+    mapbox.WithRateLimiter(rate.Limit(10), 1), // 10 requests per second, no bursts
+)
+```
+
+Requests wait until the limiter allows them. The limit applies per `Client`;
+retries do not count toward it. Waiting counts toward `WithTimeout` and the
+context deadline: a request that would wait past its deadline fails immediately.
 
 ## Error handling
 
