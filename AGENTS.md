@@ -51,8 +51,24 @@ stays in the URL query, not the body. Min 2, max 100 coordinates per request.
 
 `MapMatchResponse.Tracepoints` is `[]*Tracepoint` — `nil` elements represent
 unmatched coordinates. A `Code` of `"NoMatch"` or `"NoSegment"` in a 200 OK
-is not a Go error; check `resp.Code.IsSuccess()`. Always sent: `tidy=true`,
-`geometries=geojson`, `overview=full`.
+is not a Go error; check `resp.Code.IsSuccess()`. Always sent:
+`geometries=geojson`.
+
+Unset options keep the earlier fixed values: `Tidy` nil sends `tidy=true`,
+empty `Overview` sends `overview=full`, empty `Annotations` sends
+`annotations=duration` (only with overview `full`). `MapMatch` rejects
+`Language` without `Steps` and `Annotations` with an overview other than `full`
+before sending, as the API docs require. Bearings, speeds and congestion
+values are `float64` because the API docs and Mapbox's Java SDK disagree on
+integer vs. number for some of them. Optional fields where the zero value is
+meaningful are pointers (`In`, `Out`, `GeometryIndex`, `AdminIndex`, `Exit`,
+`IsUrban`, `Active`).
+
+`testdata/` holds recorded real API responses. `TestMapMatch_RealResponses`
+decodes and re-encodes them and reports every field that went missing or
+changed, except fields in `ignoredMapMatchFields` (update it when deliberately
+not decoding a field) and empty arrays. It cannot tell which Go field a value
+lands in, and reports `false`/`0` values of `omitempty` fields as missing.
 
 ## Search Box
 

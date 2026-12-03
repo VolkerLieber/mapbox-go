@@ -91,7 +91,7 @@ client within your Mapbox usage limits (`rate` is `golang.org/x/time/rate`):
 ```go
 client := mapbox.NewClient(
     mapbox.WithAccessToken(token),
-    mapbox.WithRateLimiter(rate.Limit(10), 1), // 10 requests per second, no bursts
+    mapbox.WithRateLimiter(rate.Every(time.Minute/300), 1), // 300 requests per minute, the Map Matching API limit
 )
 ```
 

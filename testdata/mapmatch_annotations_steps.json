@@ -1,0 +1,120 @@
+{
+  "code": "Ok",
+  "tracepoints": [
+    {"location": [-73.985561, 40.757153], "name": "West 44th Street", "distance": 1.076, "alternatives_count": 0, "waypoint_index": 0, "matchings_index": 0},
+    {"location": [-73.984251, 40.7566], "name": "West 44th Street", "distance": 0.028, "alternatives_count": 0, "waypoint_index": 1, "matchings_index": 0},
+    {"location": [-73.982686, 40.755939], "name": "West 44th Street", "distance": 1.279, "alternatives_count": 0, "waypoint_index": 2, "matchings_index": 0},
+    {"location": [-73.982207, 40.755738], "name": "West 44th Street", "distance": 0.463, "alternatives_count": 0, "waypoint_index": 3, "matchings_index": 0}
+  ],
+  "matchings": [
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-73.985561, 40.757153], [-73.984906, 40.756877], [-73.984251, 40.7566], [-73.984042, 40.756512],
+          [-73.983297, 40.756197], [-73.983166, 40.756142], [-73.983037, 40.756087], [-73.982686, 40.755939],
+          [-73.982207, 40.755738]
+        ]
+      },
+      "distance": 323.733, "duration": 83.755, "weight": 107.813, "weight_name": "auto",
+      "legs": [
+        {
+          "steps": [
+            {
+              "geometry": {"type": "LineString", "coordinates": [[-73.985561, 40.757153], [-73.984906, 40.756877], [-73.984251, 40.7566]]},
+              "mode": "driving", "driving_side": "right", "distance": 126.467, "duration": 32.522, "weight": 39.211,
+              "name": "West 44th Street", "speedLimitSign": "mutcd", "speedLimitUnit": "mph",
+              "maneuver": {"location": [-73.985561, 40.757153], "bearing_before": 0, "bearing_after": 119, "instruction": "Drive southeast on West 44th Street.", "type": "depart"},
+              "intersections": [
+                {"location": [-73.985561, 40.757153], "geometry_index": 0, "admin_index": 0, "is_urban": true, "duration": 16.254, "weight": 19.099, "out": 0, "entry": [true], "bearings": [119], "mapbox_streets_v8": {"class": "street"}},
+                {"location": [-73.984906, 40.756877], "geometry_index": 1, "admin_index": 0, "is_urban": true, "turn_duration": 0.002, "turn_weight": 1, "in": 2, "out": 0, "entry": [true, true, false], "bearings": [119, 208, 299], "mapbox_streets_v8": {"class": "street"}}
+              ]
+            },
+            {
+              "geometry": {"type": "LineString", "coordinates": [[-73.984251, 40.7566], [-73.984251, 40.7566]]},
+              "mode": "driving", "driving_side": "right", "distance": 0, "duration": 0, "weight": 0,
+              "name": "West 44th Street", "speedLimitSign": "mutcd", "speedLimitUnit": "mph",
+              "maneuver": {"location": [-73.984251, 40.7566], "bearing_before": 119, "bearing_after": 0, "instruction": "You have arrived at your destination.", "type": "arrive"},
+              "intersections": [
+                {"location": [-73.984251, 40.7566], "geometry_index": 2, "admin_index": 0, "in": 0, "entry": [true], "bearings": [299]}
+              ]
+            }
+          ],
+          "summary": "West 44th Street", "distance": 126.467, "duration": 32.522, "weight": 39.211,
+          "admins": [{"iso_3166_1": "US", "iso_3166_1_alpha3": "USA"}],
+          "annotation": {
+            "duration": [16.254, 16.268], "distance": [63.2, 63.3], "speed": [3.9, 3.9],
+            "congestion": ["unknown", "unknown"], "congestion_numeric": [null, null],
+            "maxspeed": [{"unit": "km/h", "speed": 40}, {"unit": "km/h", "speed": 40}]
+          },
+          "via_waypoints": []
+        },
+        {
+          "steps": [
+            {
+              "geometry": {"type": "LineString", "coordinates": [[-73.984251, 40.7566], [-73.984042, 40.756512], [-73.983297, 40.756197], [-73.983166, 40.756142], [-73.983037, 40.756087], [-73.982686, 40.755939]]},
+              "mode": "driving", "driving_side": "right", "distance": 151.12, "duration": 39.367, "weight": 54.66,
+              "name": "West 44th Street", "speedLimitSign": "mutcd", "speedLimitUnit": "mph",
+              "maneuver": {"location": [-73.984251, 40.7566], "bearing_before": 0, "bearing_after": 119, "instruction": "Drive southeast on West 44th Street.", "type": "depart"},
+              "intersections": [
+                {"location": [-73.984251, 40.7566], "geometry_index": 0, "admin_index": 0, "is_urban": true, "duration": 5.185, "weight": 6.092, "out": 0, "entry": [true], "bearings": [119], "mapbox_streets_v8": {"class": "street"}},
+                {"location": [-73.984042, 40.756512], "geometry_index": 1, "admin_index": 0, "is_urban": true, "turn_duration": 0.002, "turn_weight": 1, "duration": 18.502, "weight": 22.738, "in": 2, "out": 0, "entry": [true, true, false], "bearings": [119, 208, 299], "mapbox_streets_v8": {"class": "street"}},
+                {"location": [-73.983297, 40.756197], "geometry_index": 2, "admin_index": 0, "is_urban": true, "turn_duration": 0.002, "turn_weight": 2, "duration": 3.25, "weight": 5.816, "in": 3, "out": 1, "entry": [false, true, false, false], "bearings": [28, 119, 208, 299], "mapbox_streets_v8": {"class": "street"}},
+                {"location": [-73.983166, 40.756142], "geometry_index": 3, "admin_index": 0, "is_urban": true, "traffic_signal": true, "turn_duration": 0.502, "turn_weight": 4, "duration": 3.712, "weight": 7.772, "in": 3, "out": 1, "entry": [true, true, false, false], "bearings": [28, 119, 208, 299], "mapbox_streets_v8": {"class": "street"}},
+                {"location": [-73.983037, 40.756087], "geometry_index": 4, "admin_index": 0, "is_urban": true, "turn_duration": 0.002, "turn_weight": 2, "in": 3, "out": 1, "entry": [false, true, false, false], "bearings": [25, 119, 208, 299], "mapbox_streets_v8": {"class": "street"}}
+              ]
+            },
+            {
+              "geometry": {"type": "LineString", "coordinates": [[-73.982686, 40.755939], [-73.982686, 40.755939]]},
+              "mode": "driving", "driving_side": "right", "distance": 0, "duration": 0, "weight": 0,
+              "name": "West 44th Street", "speedLimitSign": "mutcd", "speedLimitUnit": "mph",
+              "maneuver": {"location": [-73.982686, 40.755939], "bearing_before": 119, "bearing_after": 0, "instruction": "You have arrived at your destination.", "type": "arrive"},
+              "intersections": [
+                {"location": [-73.982686, 40.755939], "geometry_index": 5, "admin_index": 0, "in": 0, "entry": [true], "bearings": [299]}
+              ]
+            }
+          ],
+          "summary": "West 44th Street", "distance": 151.12, "duration": 39.367, "weight": 54.66,
+          "admins": [{"iso_3166_1": "US", "iso_3166_1_alpha3": "USA"}],
+          "annotation": {
+            "duration": [5.185, 18.501, 3.25, 3.712, 8.719], "distance": [20.1, 72, 12.6, 12.5, 33.9], "speed": [3.9, 3.9, 3.9, 3.9, 3.9],
+            "congestion": ["unknown", "unknown", "unknown", "unknown", "unknown"], "congestion_numeric": [null, null, null, null, null],
+            "maxspeed": [{"unit": "km/h", "speed": 40}, {"unit": "km/h", "speed": 40}, {"unit": "km/h", "speed": 40}, {"unit": "km/h", "speed": 40}, {"unit": "km/h", "speed": 40}]
+          },
+          "via_waypoints": []
+        },
+        {
+          "steps": [
+            {
+              "geometry": {"type": "LineString", "coordinates": [[-73.982686, 40.755939], [-73.982207, 40.755738]]},
+              "mode": "driving", "driving_side": "right", "distance": 46.145, "duration": 11.866, "weight": 13.942,
+              "name": "West 44th Street", "speedLimitSign": "mutcd", "speedLimitUnit": "mph",
+              "maneuver": {"location": [-73.982686, 40.755939], "bearing_before": 0, "bearing_after": 119, "instruction": "Drive southeast on West 44th Street.", "type": "depart"},
+              "intersections": [
+                {"location": [-73.982686, 40.755939], "geometry_index": 0, "admin_index": 0, "is_urban": true, "out": 0, "entry": [true], "bearings": [119], "mapbox_streets_v8": {"class": "street"}}
+              ]
+            },
+            {
+              "geometry": {"type": "LineString", "coordinates": [[-73.982207, 40.755738], [-73.982207, 40.755738]]},
+              "mode": "driving", "driving_side": "right", "distance": 0, "duration": 0, "weight": 0,
+              "name": "West 44th Street", "speedLimitSign": "mutcd", "speedLimitUnit": "mph",
+              "maneuver": {"location": [-73.982207, 40.755738], "bearing_before": 119, "bearing_after": 0, "instruction": "You have arrived at your destination.", "type": "arrive"},
+              "intersections": [
+                {"location": [-73.982207, 40.755738], "geometry_index": 1, "admin_index": 0, "in": 0, "entry": [true], "bearings": [299]}
+              ]
+            }
+          ],
+          "summary": "West 44th Street", "distance": 46.145, "duration": 11.866, "weight": 13.942,
+          "admins": [{"iso_3166_1": "US", "iso_3166_1_alpha3": "USA"}],
+          "annotation": {
+            "duration": [11.866], "distance": [46.1], "speed": [3.9], "congestion": ["unknown"], "congestion_numeric": [null],
+            "maxspeed": [{"unit": "km/h", "speed": 40}]
+          },
+          "via_waypoints": []
+        }
+      ],
+      "confidence": 0.980226
+    }
+  ],
+  "uuid": "i2RbxenxToHe4TdUivgFnCR1DEuB4Xrf3ndZJST-0kx2AkweJ3NJ6A=="
+}

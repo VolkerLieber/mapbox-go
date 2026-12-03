@@ -1,0 +1,193 @@
+{
+  "code": "Ok",
+  "tracepoints": [
+    {"location": [9.512432, 51.309296], "name": "L 3460", "distance": 0.854, "alternatives_count": 0, "waypoint_index": 0, "matchings_index": 0},
+    {"location": [9.513929, 51.312144], "name": "Dresdener Straße", "distance": 7.266, "alternatives_count": 0, "waypoint_index": 1, "matchings_index": 0}
+  ],
+  "matchings": [
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [9.512432, 51.309296], [9.512424, 51.309457], [9.512438, 51.309709], [9.512464, 51.30997], [9.512488, 51.310091],
+          [9.512535, 51.310197], [9.512624, 51.310299], [9.512743, 51.310387], [9.512809, 51.310428], [9.512888, 51.310473],
+          [9.512962, 51.310487], [9.513035, 51.310506], [9.513104, 51.310529], [9.513168, 51.310556], [9.513228, 51.310586],
+          [9.513283, 51.31062], [9.513322, 51.310647], [9.513384, 51.310706], [9.513395, 51.310719], [9.513407, 51.310734],
+          [9.513428, 51.310766], [9.513459, 51.310821], [9.513471, 51.310854], [9.513486, 51.310899], [9.513494, 51.310933],
+          [9.513494, 51.310985], [9.513485, 51.31104], [9.513465, 51.311105], [9.513435, 51.311169], [9.513413, 51.311355],
+          [9.513397, 51.311395], [9.513383, 51.311476], [9.513386, 51.311546], [9.513397, 51.311604], [9.513418, 51.311658],
+          [9.513448, 51.31171], [9.513479, 51.311758], [9.513602, 51.311894], [9.513704, 51.311977], [9.513929, 51.312144]
+        ]
+      },
+      "distance": 358.349, "duration": 44.185, "weight": 53.864, "weight_name": "auto",
+      "legs": [
+        {
+          "steps": [
+            {
+              "geometry": {
+                "type": "LineString",
+                "coordinates": [
+                  [9.512432, 51.309296], [9.512424, 51.309457], [9.512438, 51.309709], [9.512464, 51.30997], [9.512488, 51.310091],
+                  [9.512535, 51.310197], [9.512624, 51.310299], [9.512743, 51.310387], [9.512809, 51.310428], [9.512888, 51.310473]
+                ]
+              },
+              "mode": "driving", "driving_side": "right", "distance": 140.565, "duration": 17.462, "weight": 19.195,
+              "name": "", "ref": "L 3460", "speedLimitSign": "vienna", "speedLimitUnit": "km/h",
+              "maneuver": {"location": [9.512432, 51.309296], "bearing_before": 0, "bearing_after": 358, "instruction": "Drive north on L 3460.", "type": "depart"},
+              "intersections": [
+                {"location": [9.512432, 51.309296], "geometry_index": 0, "admin_index": 0, "is_urban": true, "duration": 2.222, "weight": 2.444, "out": 0, "entry": [true], "bearings": [358], "mapbox_streets_v8": {"class": "primary"}},
+                {"location": [9.512424, 51.309457], "geometry_index": 1, "admin_index": 0, "is_urban": true, "duration": 3.484, "weight": 3.833, "in": 1, "out": 0, "entry": [true, false], "bearings": [2, 178], "mapbox_streets_v8": {"class": "primary"}},
+                {
+                  "location": [9.512438, 51.309709], "geometry_index": 2, "admin_index": 0, "is_urban": true, "turn_duration": 0.012, "in": 2, "out": 0,
+                  "entry": [true, false, false], "bearings": [4, 41, 182], "mapbox_streets_v8": {"class": "primary"},
+                  "lanes": [
+                    {"active": false, "valid": false, "indications": ["straight"]},
+                    {"active": true, "valid": true, "valid_indication": "straight", "indications": ["straight", "right"]},
+                    {"active": false, "valid": false, "indications": ["right"]}
+                  ]
+                }
+              ]
+            },
+            {
+              "geometry": {
+                "type": "LineString",
+                "coordinates": [
+                  [9.512888, 51.310473], [9.512962, 51.310487], [9.513035, 51.310506], [9.513104, 51.310529], [9.513168, 51.310556],
+                  [9.513228, 51.310586], [9.513283, 51.31062], [9.513322, 51.310647], [9.513384, 51.310706], [9.513395, 51.310719],
+                  [9.513407, 51.310734], [9.513428, 51.310766], [9.513459, 51.310821], [9.513471, 51.310854], [9.513486, 51.310899],
+                  [9.513494, 51.310933], [9.513494, 51.310985], [9.513485, 51.31104], [9.513465, 51.311105], [9.513435, 51.311169],
+                  [9.513413, 51.311355], [9.513397, 51.311395], [9.513383, 51.311476], [9.513386, 51.311546], [9.513397, 51.311604],
+                  [9.513418, 51.311658], [9.513448, 51.31171], [9.513479, 51.311758], [9.513602, 51.311894], [9.513704, 51.311977],
+                  [9.513929, 51.312144]
+                ]
+              },
+              "mode": "driving", "driving_side": "right", "distance": 217.784, "duration": 26.723, "weight": 34.669,
+              "name": "Dresdener Straße", "ref": "B 7", "speedLimitSign": "vienna", "speedLimitUnit": "km/h",
+              "maneuver": {
+                "location": [9.512888, 51.310473], "bearing_before": 44, "bearing_after": 70, "modifier": "slight right",
+                "instruction": "Enter Platz der Deutschen Einheit and take the 2nd exit toward B 7/B 83/Warburg/Hofgeismar.",
+                "type": "rotary", "exit": 2
+              },
+              "rotary_name": "Platz der Deutschen Einheit",
+              "destinations": "B 7, B 83: Warburg",
+              "intersections": [
+                {
+                  "location": [9.512888, 51.310473], "geometry_index": 9, "admin_index": 0, "is_urban": true, "yield_sign": true,
+                  "turn_duration": 0.059, "turn_weight": 5.75, "duration": 2.121, "weight": 8.018, "in": 1, "out": 0,
+                  "entry": [true, false, false], "bearings": [70, 224, 266], "mapbox_streets_v8": {"class": "primary"}
+                },
+                {
+                  "location": [9.513035, 51.310506], "geometry_index": 11, "admin_index": 0, "is_urban": true,
+                  "turn_duration": 0.107, "duration": 4.713, "weight": 5.067, "in": 2, "out": 0,
+                  "entry": [true, true, false], "bearings": [54, 84, 250], "mapbox_streets_v8": {"class": "primary"},
+                  "lanes": [
+                    {"active": false, "valid": false, "indications": ["straight"]},
+                    {"active": true, "valid": true, "valid_indication": "straight", "indications": ["straight", "right"]},
+                    {"active": false, "valid": false, "indications": ["right"]}
+                  ]
+                },
+                {
+                  "location": [9.513322, 51.310647], "geometry_index": 16, "admin_index": 0, "is_urban": true, "traffic_signal": true,
+                  "duration": 1.709, "weight": 1.88, "in": 1, "out": 0,
+                  "entry": [true, false], "bearings": [32, 230], "mapbox_streets_v8": {"class": "primary"},
+                  "lanes": [
+                    {"active": true, "valid": true, "valid_indication": "straight", "indications": ["straight", "slight right"]},
+                    {"active": false, "valid": false, "indications": ["slight right"]}
+                  ]
+                },
+                {
+                  "location": [9.513395, 51.310719], "geometry_index": 18, "admin_index": 0, "is_urban": true,
+                  "turn_duration": 0.042, "duration": 0.378, "weight": 0.37, "in": 2, "out": 0,
+                  "entry": [true, false, false, false], "bearings": [27, 115, 212, 296], "mapbox_streets_v8": {"class": "primary"},
+                  "lanes": [
+                    {"active": true, "valid": true, "valid_indication": "straight", "indications": ["straight", "slight right"]},
+                    {"active": false, "valid": false, "indications": ["slight right"]}
+                  ]
+                },
+                {
+                  "location": [9.513407, 51.310734], "geometry_index": 19, "admin_index": 0, "is_urban": true,
+                  "duration": 0.693, "weight": 0.762, "in": 1, "out": 0,
+                  "entry": [true, false], "bearings": [22, 207], "mapbox_streets_v8": {"class": "primary"},
+                  "lanes": [
+                    {"active": true, "valid": true, "valid_indication": "straight", "indications": ["straight", "slight right"]},
+                    {"active": false, "valid": false, "indications": ["slight right"]}
+                  ]
+                },
+                {
+                  "location": [9.513428, 51.310766], "geometry_index": 20, "admin_index": 0, "is_urban": true,
+                  "turn_duration": 0.034, "duration": 1.202, "weight": 1.285, "in": 1, "out": 0,
+                  "entry": [true, false, false], "bearings": [19, 202, 294], "mapbox_streets_v8": {"class": "primary"},
+                  "lanes": [
+                    {"active": true, "valid": true, "valid_indication": "straight", "indications": ["straight", "slight right"]},
+                    {"active": false, "valid": false, "indications": ["slight right"]}
+                  ]
+                },
+                {
+                  "location": [9.513459, 51.310821], "geometry_index": 21, "admin_index": 0, "is_urban": true,
+                  "turn_duration": 0.073, "duration": 4.51, "weight": 4.881, "in": 2, "out": 0,
+                  "entry": [true, false, false, false], "bearings": [6, 113, 199, 291], "mapbox_streets_v8": {"class": "primary"},
+                  "lanes": [
+                    {"active": true, "valid": true, "valid_indication": "straight", "indications": ["straight", "slight right"]},
+                    {"active": false, "valid": false, "indications": ["slight right"]}
+                  ]
+                },
+                {
+                  "location": [9.513485, 51.31104], "geometry_index": 26, "admin_index": 0, "is_urban": true,
+                  "turn_duration": 0.099, "duration": 1.763, "weight": 1.831, "in": 1, "out": 2,
+                  "entry": [false, false, true], "bearings": [155, 183, 346], "mapbox_streets_v8": {"class": "primary"},
+                  "lanes": [
+                    {"active": true, "valid": true, "valid_indication": "straight", "indications": ["straight", "slight right"]},
+                    {"active": false, "valid": false, "indications": ["slight right"]}
+                  ]
+                },
+                {
+                  "location": [9.513435, 51.311169], "geometry_index": 28, "admin_index": 0, "is_urban": true,
+                  "turn_duration": 0.02, "duration": 7.689, "weight": 8.436, "in": 0, "out": 2,
+                  "entry": [false, true, true], "bearings": [166, 322, 356], "mapbox_streets_v8": {"class": "primary"},
+                  "lanes": [
+                    {"active": false, "valid": false, "indications": ["straight"]},
+                    {"active": true, "valid": true, "valid_indication": "straight", "indications": ["straight", "slight right"]},
+                    {"active": false, "valid": false, "indications": ["right"]}
+                  ]
+                },
+                {
+                  "location": [9.513704, 51.311977], "geometry_index": 38, "admin_index": 0, "is_urban": true, "in": 1, "out": 0,
+                  "entry": [true, false], "bearings": [40, 214], "mapbox_streets_v8": {"class": "primary"}
+                }
+              ]
+            },
+            {
+              "geometry": {"type": "LineString", "coordinates": [[9.513929, 51.312144], [9.513929, 51.312144]]},
+              "mode": "driving", "driving_side": "right", "distance": 0, "duration": 0, "weight": 0,
+              "name": "Dresdener Straße", "ref": "B 7", "speedLimitSign": "vienna", "speedLimitUnit": "km/h",
+              "maneuver": {"location": [9.513929, 51.312144], "bearing_before": 40, "bearing_after": 0, "instruction": "You have arrived at your destination.", "type": "arrive"},
+              "intersections": [
+                {"location": [9.513929, 51.312144], "geometry_index": 39, "admin_index": 0, "in": 0, "entry": [true], "bearings": [220]}
+              ]
+            }
+          ],
+          "summary": "L 3460, Dresdener Straße", "distance": 358.349, "duration": 44.185, "weight": 53.864,
+          "admins": [{"iso_3166_1": "DE", "iso_3166_1_alpha3": "DEU"}],
+          "annotation": {
+            "maxspeed": [
+              {"unit": "km/h", "speed": 50},
+              {"unit": "km/h", "speed": 70}, {"unit": "km/h", "speed": 70}, {"unit": "km/h", "speed": 70}, {"unit": "km/h", "speed": 70},
+              {"unit": "km/h", "speed": 70}, {"unit": "km/h", "speed": 70}, {"unit": "km/h", "speed": 70}, {"unit": "km/h", "speed": 70},
+              {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50},
+              {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50},
+              {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50},
+              {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50},
+              {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50},
+              {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50},
+              {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50},
+              {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}
+            ]
+          },
+          "via_waypoints": []
+        }
+      ],
+      "confidence": 0.66459
+    }
+  ],
+  "uuid": "E4ve80Pv7i4Yibg6iWqjr_4eksCNdgqxTCNiYQ8SLeU4DndnN6Y_tQ=="
+}

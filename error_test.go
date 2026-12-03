@@ -3,19 +3,16 @@ package mapbox_test
 import (
 	"errors"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	mapbox "github.com/way-platform/mapbox-go"
 )
 
 func TestError_MessageParsed(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Error(w, `{"message":"Not Authorized - Invalid Token"}`, http.StatusUnauthorized)
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("bad"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(
+		mapbox.WithAccessToken("bad"),
+		mapbox.WithTransport(respond(http.StatusUnauthorized, `{"message":"Not Authorized - Invalid Token"}`)),
+	)
 	_, err := client.ReverseGeocode(t.Context(), &mapbox.ReverseGeocodeRequest{})
 	if err == nil {
 		t.Fatal("expected error")
@@ -35,12 +32,10 @@ func TestError_MessageParsed(t *testing.T) {
 }
 
 func TestError_CodeOf(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Error(w, `{"code":"TooManyCoordinates","message":"coordinates must have between 2 and 100 items"}`, http.StatusUnprocessableEntity)
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(
+		mapbox.WithAccessToken("t"),
+		mapbox.WithTransport(respond(http.StatusUnprocessableEntity, `{"code":"TooManyCoordinates","message":"coordinates must have between 2 and 100 items"}`)),
+	)
 	_, err := client.MapMatch(t.Context(), &mapbox.MapMatchRequest{
 		Coordinates: []mapbox.Coordinate{{1, 2}, {3, 4}},
 	})
@@ -62,13 +57,10 @@ func TestError_CodeOf_NoCode(t *testing.T) {
 }
 
 func TestError_NonJSONBodyFallback(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, _ = w.Write([]byte("internal server error"))
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(
+		mapbox.WithAccessToken("t"),
+		mapbox.WithTransport(respond(http.StatusInternalServerError, "internal server error")),
+	)
 	_, err := client.ReverseGeocode(t.Context(), &mapbox.ReverseGeocodeRequest{})
 	if err == nil {
 		t.Fatal("expected error")

@@ -4,38 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	mapbox "github.com/way-platform/mapbox-go"
 )
 
 func TestBatchReverseGeocode_JSONBody(t *testing.T) {
-	var gotBody []map[string]any
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if ct := r.Header.Get("Content-Type"); ct != "application/json" {
-			t.Errorf("Content-Type = %q, want application/json", ct)
-		}
-		if tok := r.URL.Query().Get("access_token"); tok != "batch-token" {
-			t.Errorf("access_token = %q in URL", tok)
-		}
-		if err := json.NewDecoder(r.Body).Decode(&gotBody); err != nil {
-			t.Errorf("decode request body: %v", err)
-		}
-		result := map[string]any{
-			"batch": []map[string]any{
-				{"type": "FeatureCollection", "features": []any{}},
-				{"type": "FeatureCollection", "features": []any{}},
-			},
-		}
-		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(result); err != nil {
-			t.Errorf("encode response: %v", err)
-		}
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("batch-token"), mapbox.WithBaseURL(srv.URL))
+	var gotReq *http.Request
+	body := `{"batch": [{"type": "FeatureCollection", "features": []}, {"type": "FeatureCollection", "features": []}]}`
+	client := mapbox.NewClient(mapbox.WithAccessToken("batch-token"), mapbox.WithTransport(recordRequest(&gotReq, body)))
 	results, err := client.BatchReverseGeocode(context.Background(), &mapbox.BatchReverseGeocodeRequest{
 		Queries: []mapbox.ReverseGeocodeQuery{
 			{Longitude: 13.4, Latitude: 52.5},
@@ -48,8 +25,18 @@ func TestBatchReverseGeocode_JSONBody(t *testing.T) {
 	if len(results) != 2 {
 		t.Errorf("len(results) = %d, want 2", len(results))
 	}
+	if ct := gotReq.Header.Get("Content-Type"); ct != "application/json" {
+		t.Errorf("Content-Type = %q, want application/json", ct)
+	}
+	if tok := gotReq.URL.Query().Get("access_token"); tok != "batch-token" {
+		t.Errorf("access_token = %q in URL", tok)
+	}
 
 	// Verify request body format.
+	var gotBody []map[string]any
+	if err := json.Unmarshal([]byte(readBody(t, gotReq)), &gotBody); err != nil {
+		t.Fatalf("decode request body: %v", err)
+	}
 	if len(gotBody) != 2 {
 		t.Fatalf("len(body) = %d, want 2", len(gotBody))
 	}
@@ -74,22 +61,8 @@ func TestBatchReverseGeocode_PermanentParam(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			var gotParam string
-			var gotBody []map[string]any
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				gotParam = r.URL.Query().Get("permanent")
-				if err := json.NewDecoder(r.Body).Decode(&gotBody); err != nil {
-					t.Errorf("decode body: %v", err)
-				}
-				result := map[string]any{"batch": []map[string]any{{"type": "FeatureCollection", "features": []any{}}}}
-				w.Header().Set("Content-Type", "application/json")
-				if err := json.NewEncoder(w).Encode(result); err != nil {
-					t.Errorf("encode response: %v", err)
-				}
-			}))
-			defer srv.Close()
-
-			client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithBaseURL(srv.URL))
+			var gotReq *http.Request
+			client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithTransport(recordRequest(&gotReq, `{"batch": [{"type": "FeatureCollection", "features": []}]}`)))
 			_, err := client.BatchReverseGeocode(context.Background(), &mapbox.BatchReverseGeocodeRequest{
 				Queries:   []mapbox.ReverseGeocodeQuery{{Longitude: 13.4, Latitude: 52.5}},
 				Permanent: tc.permanent,
@@ -97,10 +70,14 @@ func TestBatchReverseGeocode_PermanentParam(t *testing.T) {
 			if err != nil {
 				t.Fatalf("BatchReverseGeocode error: %v", err)
 			}
-			if gotParam != tc.wantParam {
-				t.Errorf("permanent param = %q, want %q", gotParam, tc.wantParam)
+			if got := gotReq.URL.Query().Get("permanent"); got != tc.wantParam {
+				t.Errorf("permanent param = %q, want %q", got, tc.wantParam)
 			}
 			// permanent must not appear in the JSON body - it's a query param only
+			var gotBody []map[string]any
+			if err := json.Unmarshal([]byte(readBody(t, gotReq)), &gotBody); err != nil {
+				t.Fatalf("decode body: %v", err)
+			}
 			if len(gotBody) > 0 {
 				if _, ok := gotBody[0]["permanent"]; ok {
 					t.Errorf("permanent field must not appear in request body")
@@ -110,21 +87,25 @@ func TestBatchReverseGeocode_PermanentParam(t *testing.T) {
 	}
 }
 
-func TestBatchReverseGeocode_LimitEnforcement(t *testing.T) {
-	client := mapbox.NewClient(mapbox.WithAccessToken("t"))
-
-	_, err := client.BatchReverseGeocode(context.Background(), &mapbox.BatchReverseGeocodeRequest{
-		Queries: []mapbox.ReverseGeocodeQuery{},
-	})
-	if err == nil {
-		t.Error("expected error for empty queries")
-	}
-
-	queries := make([]mapbox.ReverseGeocodeQuery, 1001)
-	_, err = client.BatchReverseGeocode(context.Background(), &mapbox.BatchReverseGeocodeRequest{
-		Queries: queries,
-	})
-	if err == nil {
-		t.Error("expected error for > 1000 queries")
+// TestBatchReverseGeocode_Validation checks both sides of each validation rule.
+func TestBatchReverseGeocode_Validation(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		queries int
+		wantErr bool
+	}{
+		{name: "0 queries", queries: 0, wantErr: true},
+		{name: "1 query", queries: 1},
+		{name: "1000 queries", queries: 1000},
+		{name: "1001 queries", queries: 1001, wantErr: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var got *http.Request
+			client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithTransport(recordRequest(&got, `{"batch": []}`)))
+			_, err := client.BatchReverseGeocode(context.Background(), &mapbox.BatchReverseGeocodeRequest{
+				Queries: make([]mapbox.ReverseGeocodeQuery, tt.queries),
+			})
+			checkValidation(t, err, got != nil, tt.wantErr)
+		})
 	}
 }

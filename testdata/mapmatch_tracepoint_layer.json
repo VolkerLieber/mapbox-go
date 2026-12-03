@@ -1,0 +1,53 @@
+{
+  "code": "Ok",
+  "tracepoints": [
+    {"location": [9.646435, 51.414975], "layer": 1, "name": "B 496", "distance": 3.254, "alternatives_count": 0, "waypoint_index": 0, "matchings_index": 0},
+    {"location": [9.645309, 51.414973], "name": "B 496", "distance": 2.281, "alternatives_count": 0, "waypoint_index": 1, "matchings_index": 0}
+  ],
+  "matchings": [
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[9.646435, 51.414975], [9.645548, 51.414956], [9.645502, 51.414955], [9.645446, 51.414953], [9.645309, 51.414973]]
+      },
+      "distance": 78.418, "duration": 10.261, "weight": 11.475, "weight_name": "auto",
+      "legs": [
+        {
+          "steps": [
+            {
+              "geometry": {
+                "type": "LineString",
+                "coordinates": [[9.646435, 51.414975], [9.645548, 51.414956], [9.645502, 51.414955], [9.645446, 51.414953], [9.645309, 51.414973]]
+              },
+              "mode": "driving", "driving_side": "right", "distance": 78.418, "duration": 10.261, "weight": 11.475,
+              "name": "", "ref": "B 496", "speedLimitSign": "vienna", "speedLimitUnit": "km/h",
+              "maneuver": {"location": [9.646435, 51.414975], "bearing_before": 0, "bearing_after": 268, "instruction": "Drive west on B 496.", "type": "depart"},
+              "intersections": [
+                {"location": [9.646435, 51.414975], "geometry_index": 0, "admin_index": 0, "duration": 6.929, "weight": 6.756, "out": 0, "entry": [true], "bearings": [268], "mapbox_streets_v8": {"class": "primary"}},
+                {"location": [9.645548, 51.414956], "geometry_index": 1, "admin_index": 0, "duration": 0.798, "weight": 0.778, "in": 0, "out": 1, "entry": [false, true], "bearings": [88, 267], "mapbox_streets_v8": {"class": "primary"}},
+                {"location": [9.645446, 51.414953], "geometry_index": 3, "admin_index": 0, "turn_duration": 0.03, "turn_weight": 1.5, "in": 0, "out": 2, "entry": [false, false, true], "bearings": [87, 253, 283], "mapbox_streets_v8": {"class": "primary"}}
+              ]
+            },
+            {
+              "geometry": {"type": "LineString", "coordinates": [[9.645309, 51.414973], [9.645309, 51.414973]]},
+              "mode": "driving", "driving_side": "right", "distance": 0, "duration": 0, "weight": 0,
+              "name": "", "ref": "B 496", "speedLimitSign": "vienna", "speedLimitUnit": "km/h",
+              "maneuver": {"location": [9.645309, 51.414973], "bearing_before": 283, "bearing_after": 0, "instruction": "You have arrived at your destination.", "type": "arrive"},
+              "intersections": [
+                {"location": [9.645309, 51.414973], "geometry_index": 4, "admin_index": 0, "in": 0, "entry": [true], "bearings": [103]}
+              ]
+            }
+          ],
+          "summary": "B 496", "distance": 78.418, "duration": 10.261, "weight": 11.475,
+          "admins": [{"iso_3166_1": "DE", "iso_3166_1_alpha3": "DEU"}],
+          "annotation": {
+            "maxspeed": [{"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}, {"unit": "km/h", "speed": 50}]
+          },
+          "via_waypoints": []
+        }
+      ],
+      "confidence": 0.979875
+    }
+  ],
+  "uuid": "-oJxguSj0Pk6siKSHu5-fKTYPIZX6dWbZMoRSFlcHj1tbDnBNo_Irw=="
+}

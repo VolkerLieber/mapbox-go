@@ -2,9 +2,7 @@ package mapbox_test
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	mapbox "github.com/way-platform/mapbox-go"
@@ -12,16 +10,7 @@ import (
 
 func TestSuggest_QueryParams(t *testing.T) {
 	var gotReq *http.Request
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotReq = r
-		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(mapbox.SuggestResponse{}); err != nil {
-			t.Errorf("encode response: %v", err)
-		}
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("my-token"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(mapbox.WithAccessToken("my-token"), mapbox.WithTransport(recordRequest(&gotReq, `{"suggestions": []}`)))
 	_, err := client.Suggest(context.Background(), &mapbox.SuggestRequest{
 		Query:        "Berlin",
 		SessionToken: "test-session-uuid",
@@ -55,16 +44,7 @@ func TestSuggest_QueryParams(t *testing.T) {
 
 func TestSuggest_ProximityAndBBox(t *testing.T) {
 	var gotReq *http.Request
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotReq = r
-		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(mapbox.SuggestResponse{}); err != nil {
-			t.Errorf("encode response: %v", err)
-		}
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithTransport(recordRequest(&gotReq, `{"suggestions": []}`)))
 	_, err := client.Suggest(context.Background(), &mapbox.SuggestRequest{
 		Query:        "cafe",
 		SessionToken: "sess",
@@ -106,15 +86,7 @@ func TestSuggest_ResponseParsing(t *testing.T) {
 		Attribution: "© Mapbox",
 	}
 
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(resp); err != nil {
-			t.Errorf("encode response: %v", err)
-		}
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithTransport(respond(http.StatusOK, jsonForTest(t, resp))))
 	got, err := client.Suggest(context.Background(), &mapbox.SuggestRequest{
 		Query:        "Brandenburger",
 		SessionToken: "sess",
@@ -134,31 +106,31 @@ func TestSuggest_ResponseParsing(t *testing.T) {
 	}
 }
 
-func TestSuggest_ValidationErrors(t *testing.T) {
-	client := mapbox.NewClient(mapbox.WithAccessToken("t"))
-
-	_, err := client.Suggest(context.Background(), &mapbox.SuggestRequest{
-		SessionToken: "sess",
-	})
-	if err == nil {
-		t.Error("expected error for empty query")
-	}
-
-	_, err = client.Suggest(context.Background(), &mapbox.SuggestRequest{
-		Query: "Berlin",
-	})
-	if err == nil {
-		t.Error("expected error for missing session token")
+// TestSuggest_Validation checks both sides of each validation rule.
+func TestSuggest_Validation(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		req     mapbox.SuggestRequest
+		wantErr bool
+	}{
+		{name: "empty query", req: mapbox.SuggestRequest{SessionToken: "sess"}, wantErr: true},
+		{name: "missing session token", req: mapbox.SuggestRequest{Query: "Berlin"}, wantErr: true},
+		{name: "query and session token", req: mapbox.SuggestRequest{Query: "Berlin", SessionToken: "sess"}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var got *http.Request
+			client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithTransport(recordRequest(&got, `{"suggestions": []}`)))
+			_, err := client.Suggest(context.Background(), &tt.req)
+			checkValidation(t, err, got != nil, tt.wantErr)
+		})
 	}
 }
 
 func TestSuggest_HTTPError(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Error(w, `{"message":"Not Authorized"}`, http.StatusUnauthorized)
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("bad"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(
+		mapbox.WithAccessToken("bad"),
+		mapbox.WithTransport(respond(http.StatusUnauthorized, `{"message":"Not Authorized"}`)),
+	)
 	_, err := client.Suggest(context.Background(), &mapbox.SuggestRequest{
 		Query:        "Berlin",
 		SessionToken: "sess",

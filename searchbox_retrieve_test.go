@@ -2,43 +2,32 @@ package mapbox_test
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	mapbox "github.com/way-platform/mapbox-go"
 )
 
 func TestRetrieve_RequestFormat(t *testing.T) {
-	var gotReq *http.Request
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotReq = r
-		w.Header().Set("Content-Type", "application/json")
-		result := mapbox.RetrieveResponse{
-			Type: "FeatureCollection",
-			Features: []mapbox.RetrieveFeature{
-				{
-					Type: "Feature",
-					Properties: mapbox.RetrieveFeatureProperties{
-						MapboxID:    "poi.abc123",
-						FeatureType: "poi",
-						Name:        "Brandenburger Tor",
-						Coordinates: mapbox.RetrieveCoordinates{
-							Longitude: 13.3777,
-							Latitude:  52.5163,
-						},
+	result := mapbox.RetrieveResponse{
+		Type: "FeatureCollection",
+		Features: []mapbox.RetrieveFeature{
+			{
+				Type: "Feature",
+				Properties: mapbox.RetrieveFeatureProperties{
+					MapboxID:    "poi.abc123",
+					FeatureType: "poi",
+					Name:        "Brandenburger Tor",
+					Coordinates: mapbox.RetrieveCoordinates{
+						Longitude: 13.3777,
+						Latitude:  52.5163,
 					},
 				},
 			},
-		}
-		if err := json.NewEncoder(w).Encode(result); err != nil {
-			t.Errorf("encode response: %v", err)
-		}
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("my-token"), mapbox.WithBaseURL(srv.URL))
+		},
+	}
+	var gotReq *http.Request
+	client := mapbox.NewClient(mapbox.WithAccessToken("my-token"), mapbox.WithTransport(recordRequest(&gotReq, jsonForTest(t, result))))
 	got, err := client.Retrieve(context.Background(), &mapbox.RetrieveRequest{
 		MapboxID:     "poi.abc123",
 		SessionToken: "test-session-uuid",
@@ -72,31 +61,31 @@ func TestRetrieve_RequestFormat(t *testing.T) {
 	}
 }
 
-func TestRetrieve_ValidationErrors(t *testing.T) {
-	client := mapbox.NewClient(mapbox.WithAccessToken("t"))
-
-	_, err := client.Retrieve(context.Background(), &mapbox.RetrieveRequest{
-		SessionToken: "sess",
-	})
-	if err == nil {
-		t.Error("expected error for missing mapbox_id")
-	}
-
-	_, err = client.Retrieve(context.Background(), &mapbox.RetrieveRequest{
-		MapboxID: "poi.123",
-	})
-	if err == nil {
-		t.Error("expected error for missing session token")
+// TestRetrieve_Validation checks both sides of each validation rule.
+func TestRetrieve_Validation(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		req     mapbox.RetrieveRequest
+		wantErr bool
+	}{
+		{name: "missing mapbox_id", req: mapbox.RetrieveRequest{SessionToken: "sess"}, wantErr: true},
+		{name: "missing session token", req: mapbox.RetrieveRequest{MapboxID: "poi.123"}, wantErr: true},
+		{name: "mapbox_id and session token", req: mapbox.RetrieveRequest{MapboxID: "poi.123", SessionToken: "sess"}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var got *http.Request
+			client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithTransport(recordRequest(&got, `{"type": "FeatureCollection", "features": []}`)))
+			_, err := client.Retrieve(context.Background(), &tt.req)
+			checkValidation(t, err, got != nil, tt.wantErr)
+		})
 	}
 }
 
 func TestRetrieve_HTTPError(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Error(w, `{"message":"Not Found"}`, http.StatusNotFound)
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(
+		mapbox.WithAccessToken("t"),
+		mapbox.WithTransport(respond(http.StatusNotFound, `{"message":"Not Found"}`)),
+	)
 	_, err := client.Retrieve(context.Background(), &mapbox.RetrieveRequest{
 		MapboxID:     "poi.nonexistent",
 		SessionToken: "sess",

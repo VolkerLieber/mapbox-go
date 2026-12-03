@@ -1,0 +1,26 @@
+{
+  "code": "Ok",
+  "tracepoints": [
+    {"location": [-73.982906, 40.756032], "name": "West 44th Street", "distance": 2.576, "alternatives_count": 0, "waypoint_index": 0, "matchings_index": 0},
+    {"location": [-73.982881, 40.756021], "name": "West 44th Street", "distance": 2.53, "alternatives_count": 0, "waypoint_index": 1, "matchings_index": 0}
+  ],
+  "matchings": [
+    {
+      "geometry": {"type": "LineString", "coordinates": [[-73.982906, 40.756032], [-73.982881, 40.756021]]},
+      "distance": 2.438, "duration": 0.627, "weight": 0.736, "weight_name": "auto",
+      "legs": [
+        {
+          "steps": [], "summary": "West 44th Street", "distance": 2.438, "duration": 0.627, "weight": 0.736,
+          "admins": [{"iso_3166_1": "US", "iso_3166_1_alpha3": "USA"}],
+          "annotation": {
+            "duration": [0.627], "distance": [2.4], "speed": [3.9], "congestion": ["unknown"],
+            "congestion_numeric": [null], "maxspeed": [{"unit": "km/h", "speed": 40}]
+          },
+          "via_waypoints": []
+        }
+      ],
+      "confidence": 0.980089
+    }
+  ],
+  "uuid": "9GeGGyiyRjmDdob2laKdPMv0J7t5d_ekaWwSBWeM9r3AIdEv8-Epbw=="
+}

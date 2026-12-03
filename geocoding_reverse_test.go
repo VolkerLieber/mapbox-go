@@ -2,9 +2,7 @@ package mapbox_test
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	mapbox "github.com/way-platform/mapbox-go"
@@ -12,16 +10,7 @@ import (
 
 func TestReverseGeocode_QueryParams(t *testing.T) {
 	var gotReq *http.Request
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotReq = r
-		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(mapbox.FeatureCollection{Type: "FeatureCollection"}); err != nil {
-			t.Errorf("encode response: %v", err)
-		}
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("my-token"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(mapbox.WithAccessToken("my-token"), mapbox.WithTransport(recordRequest(&gotReq, `{"type": "FeatureCollection", "features": []}`)))
 	_, err := client.ReverseGeocode(context.Background(), &mapbox.ReverseGeocodeRequest{
 		Longitude: 13.405,
 		Latitude:  52.52,
@@ -81,15 +70,7 @@ func TestReverseGeocode_ContextParsing(t *testing.T) {
 		},
 	}
 
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(fc); err != nil {
-			t.Errorf("encode response: %v", err)
-		}
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithTransport(respond(http.StatusOK, jsonForTest(t, fc))))
 	result, err := client.ReverseGeocode(context.Background(), &mapbox.ReverseGeocodeRequest{
 		Longitude: 13.39,
 		Latitude:  52.51,
@@ -136,15 +117,8 @@ func TestReverseGeocode_PointGeometry(t *testing.T) {
 			}
 		}]
 	}`
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		if _, err := w.Write([]byte(body)); err != nil {
-			t.Errorf("write response: %v", err)
-		}
-	}))
-	defer srv.Close()
 
-	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithTransport(respond(http.StatusOK, body)))
 	result, err := client.ReverseGeocode(context.Background(), &mapbox.ReverseGeocodeRequest{
 		Longitude: 24.9384,
 		Latitude:  60.1699,
@@ -175,17 +149,8 @@ func TestReverseGeocode_PermanentParam(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			var gotParam string
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				gotParam = r.URL.Query().Get("permanent")
-				w.Header().Set("Content-Type", "application/json")
-				if err := json.NewEncoder(w).Encode(mapbox.FeatureCollection{Type: "FeatureCollection"}); err != nil {
-					t.Errorf("encode response: %v", err)
-				}
-			}))
-			defer srv.Close()
-
-			client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithBaseURL(srv.URL))
+			var gotReq *http.Request
+			client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithTransport(recordRequest(&gotReq, `{"type": "FeatureCollection", "features": []}`)))
 			_, err := client.ReverseGeocode(context.Background(), &mapbox.ReverseGeocodeRequest{
 				Longitude: 13.4,
 				Latitude:  52.5,
@@ -194,20 +159,18 @@ func TestReverseGeocode_PermanentParam(t *testing.T) {
 			if err != nil {
 				t.Fatalf("ReverseGeocode error: %v", err)
 			}
-			if gotParam != tc.wantParam {
-				t.Errorf("permanent param = %q, want %q", gotParam, tc.wantParam)
+			if got := gotReq.URL.Query().Get("permanent"); got != tc.wantParam {
+				t.Errorf("permanent param = %q, want %q", got, tc.wantParam)
 			}
 		})
 	}
 }
 
 func TestReverseGeocode_HTTPError(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Error(w, `{"message":"Not Authorized - Invalid Token"}`, http.StatusUnauthorized)
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("bad"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(
+		mapbox.WithAccessToken("bad"),
+		mapbox.WithTransport(respond(http.StatusUnauthorized, `{"message":"Not Authorized - Invalid Token"}`)),
+	)
 	_, err := client.ReverseGeocode(context.Background(), &mapbox.ReverseGeocodeRequest{Longitude: 0, Latitude: 0})
 	if err == nil {
 		t.Fatal("expected error for 401 response")

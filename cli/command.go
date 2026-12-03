@@ -54,9 +54,24 @@ func newMapMatchCommand(cfg *config) *cobra.Command {
 Input file must be a JSON object with a "coordinates" array:
   {"coordinates": [{"longitude": 13.4, "latitude": 52.5}, ...],
    "radiuses": [25.0, 25.0],
-   "timestamps": [1700000000, 1700000010]}
+   "timestamps": [1700000000, 1700000010],
+   "profile": "mapbox/driving",
+   "tidy": true,
+   "overview": "full",
+   "annotations": ["duration", "speed"],
+   "steps": true,
+   "language": "de"}
 
-The "radiuses" and "timestamps" fields are optional.`,
+All fields except "coordinates" are optional.
+  profile      mapbox/driving (default), mapbox/driving-traffic,
+               mapbox/walking, mapbox/cycling
+  tidy         default true
+  overview     "full" (default), "simplified" or "false" (a string)
+  annotations  distance, duration, speed, congestion, congestion_numeric,
+               maxspeed; require overview "full", where they default
+               to ["duration"]
+  steps        return turn-by-turn steps; default false
+  language     language of step instructions; requires steps`,
 	}
 	tokenFlag := cmd.Flags().String("token", "", "Mapbox access token (overrides stored credentials)")
 	inputFile := cmd.Flags().String("input", "", "path to JSON file with coordinates")

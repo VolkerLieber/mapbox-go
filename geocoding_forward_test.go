@@ -2,9 +2,7 @@ package mapbox_test
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	mapbox "github.com/way-platform/mapbox-go"
@@ -12,16 +10,7 @@ import (
 
 func TestGeocode_QueryParams(t *testing.T) {
 	var gotReq *http.Request
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotReq = r
-		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(mapbox.FeatureCollection{Type: "FeatureCollection"}); err != nil {
-			t.Errorf("encode response: %v", err)
-		}
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("my-token"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(mapbox.WithAccessToken("my-token"), mapbox.WithTransport(recordRequest(&gotReq, `{"type": "FeatureCollection", "features": []}`)))
 	_, err := client.Geocode(context.Background(), &mapbox.GeocodeRequest{
 		Query:     "Aallonmerkki 2, 02320 Espoo, Finland",
 		Permanent: true,
@@ -85,15 +74,8 @@ func TestGeocode_ResponseParsing(t *testing.T) {
 			}
 		}]
 	}`
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		if _, err := w.Write([]byte(body)); err != nil {
-			t.Errorf("write response: %v", err)
-		}
-	}))
-	defer srv.Close()
 
-	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithTransport(respond(http.StatusOK, body)))
 	result, err := client.Geocode(context.Background(), &mapbox.GeocodeRequest{
 		Query: "Aallonmerkki 2, Espoo",
 	})
@@ -127,21 +109,30 @@ func TestGeocode_ResponseParsing(t *testing.T) {
 	}
 }
 
-func TestGeocode_EmptyQuery(t *testing.T) {
-	client := mapbox.NewClient(mapbox.WithAccessToken("t"))
-	_, err := client.Geocode(context.Background(), &mapbox.GeocodeRequest{Query: ""})
-	if err == nil {
-		t.Fatal("expected error for empty query")
+// TestGeocode_Validation checks both sides of each validation rule.
+func TestGeocode_Validation(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		req     mapbox.GeocodeRequest
+		wantErr bool
+	}{
+		{name: "empty query", req: mapbox.GeocodeRequest{}, wantErr: true},
+		{name: "query", req: mapbox.GeocodeRequest{Query: "Helsinki"}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var got *http.Request
+			client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithTransport(recordRequest(&got, `{"type": "FeatureCollection", "features": []}`)))
+			_, err := client.Geocode(context.Background(), &tt.req)
+			checkValidation(t, err, got != nil, tt.wantErr)
+		})
 	}
 }
 
 func TestGeocode_HTTPError(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Error(w, `{"message":"Not Authorized - Invalid Token"}`, http.StatusUnauthorized)
-	}))
-	defer srv.Close()
-
-	client := mapbox.NewClient(mapbox.WithAccessToken("bad"), mapbox.WithBaseURL(srv.URL))
+	client := mapbox.NewClient(
+		mapbox.WithAccessToken("bad"),
+		mapbox.WithTransport(respond(http.StatusUnauthorized, `{"message":"Not Authorized - Invalid Token"}`)),
+	)
 	_, err := client.Geocode(context.Background(), &mapbox.GeocodeRequest{Query: "Helsinki"})
 	if err == nil {
 		t.Fatal("expected error for 401 response")
@@ -152,26 +143,16 @@ func TestGeocode_HTTPError(t *testing.T) {
 }
 
 func TestGeocode_AutocompleteFalse(t *testing.T) {
-	var gotParam string
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotParam = r.URL.Query().Get("autocomplete")
-		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(mapbox.FeatureCollection{Type: "FeatureCollection"}); err != nil {
-			t.Errorf("encode response: %v", err)
-		}
-	}))
-	defer srv.Close()
-
-	ac := false
-	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithBaseURL(srv.URL))
+	var gotReq *http.Request
+	client := mapbox.NewClient(mapbox.WithAccessToken("t"), mapbox.WithTransport(recordRequest(&gotReq, `{"type": "FeatureCollection", "features": []}`)))
 	_, err := client.Geocode(context.Background(), &mapbox.GeocodeRequest{
 		Query:        "Helsinki",
-		Autocomplete: &ac,
+		Autocomplete: new(false),
 	})
 	if err != nil {
 		t.Fatalf("Geocode error: %v", err)
 	}
-	if gotParam != "false" {
-		t.Errorf("autocomplete = %q, want %q", gotParam, "false")
+	if got := gotReq.URL.Query().Get("autocomplete"); got != "false" {
+		t.Errorf("autocomplete = %q, want %q", got, "false")
 	}
 }
